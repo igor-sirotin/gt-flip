@@ -1,0 +1,8 @@
+{
+  "name": "GT Flip",
+  "tagline": "Type one language, get the other",
+  "screenshots": [
+    { "image": "docs/translate.png", "caption": "Type in either of your languages, get the other one" },
+    { "image": "docs/options.png", "caption": "Pick your two languages" }
+  ]
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- A stand-in for translate.google.com with the structure GT Flip relies on (December 2026):
+     a language bar per mode, each with a source tablist ("auto" first), a target tablist of recent
+     languages and two hidden listboxes with every language. Only one bar is visible. Detection is
+     faked: Cyrillic is Russian (Macedonian under 3 letters, like the real site), kana is Japanese,
+     "guten" is German, anything else is English. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Google Translate (fixture)</title></head>
+<body>
+  <template id="bar">
+    <c-wiz class="bar">
+      <div role="tablist" class="src"></div>
+      <div role="tablist" class="tgt"></div>
+      <div class="lists" style="display:none">
+        <div role="listbox" class="src-list"></div>
+        <div role="listbox" class="tgt-list"></div>
+      </div>
+    </c-wiz>
+  </template>
+  <div id="images-mode" style="display:none"></div>
+  <div id="text-mode"></div>
+  <textarea aria-label="Source text"></textarea>
+  <script>
+    const NAMES = { en: 'English', ru: 'Russian', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', mk: 'Macedonian' };
+    const params = new URLSearchParams(location.search);
+    const state = { sl: params.get('sl') || 'auto', tl: params.get('tl') || 'en', src: ['auto', 'en', 'es', 'fr'], tgt: ['en', 'ru', 'es'], detected: null };
+    const bars = [];
+
+    function tab(code, selected, label) {
+      const b = document.createElement('button');
+      b.setAttribute('role', 'tab');
+      b.dataset.languageCode = code;
+      b.setAttribute('aria-selected', String(selected));
+      b.innerHTML = `<span>${label}</span>`;
+      return b;
+    }
+    function option(code) {
+      const o = document.createElement('div');
+      o.setAttribute('role', 'option');
+      o.dataset.languageCode = code;
+      o.innerHTML = `<i class="material-icons-extended">check</i><i class="material-icons-extended">history</i><span>${code === 'auto' ? 'Detect language' : NAMES[code]}</span>`;
+      return o;
+    }
+    function setTarget(code) {
+      state.tl = code;
+      if (!state.tgt.includes(code)) state.tgt = [code, ...state.tgt].slice(0, 3);
+      const p = new URLSearchParams(location.search);
+      p.set('tl', code);
+      history.replaceState(null, '', `?${p}`);
+      render();
+    }
+    function setSource(code) { state.sl = code; render(); }
+    function render() {
+      for (const bar of bars) {
+        const src = bar.querySelector('.src');
+        const tgt = bar.querySelector('.tgt');
+        src.replaceChildren(...state.src.map((c) => tab(c, c === state.sl,
+          c === 'auto' ? (state.detected ? `${NAMES[state.detected]} - Detected` : 'Detect language') : NAMES[c])));
+        tgt.replaceChildren(...state.tgt.map((c) => tab(c, c === state.tl, NAMES[c])));
+      }
+    }
+    function makeBar(parent) {
+      const bar = document.getElementById('bar').content.firstElementChild.cloneNode(true);
+      bar.querySelector('.src-list').append(...['auto', ...Object.keys(NAMES)].map(option));
+      bar.querySelector('.tgt-list').append(...Object.keys(NAMES).map(option));
+      bar.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-language-code]');
+        if (!el) return;
+        const inSource = el.closest('.src, .src-list');
+        // The real site applies a choice a moment later.
+        setTimeout(() => (inSource ? setSource : setTarget)(el.dataset.languageCode), 50);
+      });
+      parent.append(bar);
+      bars.push(bar);
+    }
+    makeBar(document.getElementById('images-mode'));
+    makeBar(document.getElementById('text-mode'));
+
+    let timer;
+    document.querySelector('textarea').addEventListener('input', (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const t = e.target.value.trim();
+        const cyr = (t.match(/\p{Script=Cyrillic}/gu) || []).length;
+        state.detected = !t ? null
+          : /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(t) ? 'ja'
+          : cyr ? (cyr < 3 ? 'mk' : 'ru')
+          : /guten/i.test(t) ? 'de' : 'en';
+        render();
+      }, 200);
+    });
+    render();
+  </script>
+</body>
+</html>
