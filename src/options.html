@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GT Flip</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <h1>GT Flip</h1>
+    <span class="version" id="version"></span>
+  </header>
+
+  <main>
+    <section>
+      <h2 class="label">Your two languages</h2>
+      <div class="pair">
+        <div class="select"><select id="lang-a" aria-label="First language"></select></div>
+        <button id="swap" class="ghost icon" title="Swap" aria-label="Swap the languages"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M10.5 2.5l3 3-3 3M13.5 10.5h-11M5.5 7.5l-3 3 3 3"/></svg></button>
+        <div class="select"><select id="lang-b" aria-label="Second language"></select></div>
+      </div>
+      <p class="hint" id="summary"></p>
+    </section>
+
+    <section>
+      <h2 class="label">On translate.google.com</h2>
+      <label class="switch"><input type="checkbox" role="switch" id="enabled"><span>Flip the target language automatically</span></label>
+      <p class="hint">
+        Works with <em>Detect language</em> or with either language picked as the source.
+        A target you pick by hand stays until you type in the other language.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span id="status" role="status"></span>
+  </footer>
+
+  <script src="languages.js"></script>
+  <script src="core.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
