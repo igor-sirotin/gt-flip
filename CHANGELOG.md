@@ -1,8 +1,8 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 1.2.0 (unreleased)
 
-Rewrite; first Chrome Web Store release.
+Rewrite of the content script; first Chrome Web Store release.
 
 ### Fixed
 
