@@ -30,8 +30,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - id: package
+        env:
+          TAG: ${{ github.event_name == 'release' && github.ref_name || '' }}
         run: |
-          tag="${{ github.event_name == 'release' && github.ref_name || '' }}"
+          tag="$TAG"
           zip="$(node scripts/package.mjs $tag | tail -1)"
           echo "zip=$(basename "$zip")" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7

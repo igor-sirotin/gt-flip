@@ -5,7 +5,10 @@
   const FALLBACK_PAIR = ['en', 'ru'];
 
   // Browser locale codes that Google Translate spells differently.
-  const ALIASES = { he: 'iw', jv: 'jw', fil: 'tl', nb: 'no', nn: 'no', 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW' };
+  const ALIASES = {
+    he: 'iw', jv: 'jw', fil: 'tl', nb: 'no', nn: 'no',
+    zh: 'zh-CN', 'zh-hans': 'zh-CN', 'zh-sg': 'zh-CN', 'zh-hant': 'zh-TW', 'zh-hk': 'zh-TW', 'zh-mo': 'zh-TW',
+  };
 
   // Maps a browser locale (e.g. "de-AT", "pt-BR", "zh-TW") to a Google Translate code from `codes`.
   function toGtCode(locale, codes) {
@@ -71,6 +74,13 @@
     Myanmar: ['my'],
     Sinhala: ['si'],
     Tibetan: ['bo', 'dz'],
+    Thaana: ['dv'],
+    Oriya: ['or'],
+    Meetei_Mayek: ['mni-Mtei'],
+    Ol_Chiki: ['sat'],
+    Canadian_Aboriginal: ['iu'],
+    Tifinagh: ['ber'],
+    Nko: ['bm-Nkoo'],
   };
   const SCRIPT_RE = {
     Latin: /\p{Script=Latin}/u,
@@ -82,7 +92,9 @@
   // Google Translate guesses short input poorly ("да" comes back as Macedonian). For a word or two,
   // when its guess is not one of the pair and the two languages use different alphabets, the
   // alphabet of the text settles which one it is. Longer text is left to Google Translate, so a
-  // sentence in a third language is not taken for one of the pair.
+  // sentence in a third language is not taken for one of the pair. The trade-off: a short word in a
+  // third language with the same alphabet (Ukrainian "привіт" with en/ru) counts as that pair language;
+  // Google can't tell those apart reliably at that length either.
   // Returns a code from `pair`, or null when unsure.
   const HINT_MAX_LETTERS = 15;
   function scriptHint(text, pair) {

@@ -18,6 +18,7 @@ Rewrite; first Chrome Web Store release.
   Languages are now matched by `data-language-code` and by the names in the page's own list.
 - A short input such as "да" did nothing because Google detects it as another language.
 - A 1.5 s lockout after each switch dropped language changes made during it.
+- Nothing runs before the saved settings are read, so a turned-off extension or another pair is never overridden by the defaults.
 
 ### Added
 

@@ -15,9 +15,9 @@
   const CODES = LANGS.map(([code]) => code);
   const log = (...args) => console.debug('[GT Flip]', ...args);
 
-  let settings = { enabled: true, pair: core.defaultPair(ext.i18n.getUILanguage(), CODES) };
+  let settings = null; // null until the stored settings are read: nothing happens before that
   let last = null; // source language the last decision was made for
-  let pending = null; // { code, until, viaUrl } while a switch we made is settling
+  let pending = null; // { code, from, until, viaUrl } while a switch we made is settling
 
   // ── Reading the page ────────────────────────────────────────────────────────
 
@@ -44,8 +44,11 @@
     if (!tgtTabs) return null;
     let srcList = null;
     let tgtList = null;
+    // The full lists live in the same bar; if the nearest container with two lists also holds
+    // another bar's tablists, they are not this bar's, so use the tabs only.
     const scope = ancestorWith(srcTabs, '[role="listbox"]', 2);
-    for (const lb of scope?.querySelectorAll('[role="listbox"]') ?? []) {
+    const ownLists = scope && scope.querySelectorAll('[role="tablist"]').length <= 2;
+    for (const lb of ownLists ? scope.querySelectorAll('[role="listbox"]') : []) {
       if (lb.querySelector('[role="option"][data-language-code="auto"]')) srcList ??= lb;
       else if (lb.querySelector('[role="option"][data-language-code]')) tgtList ??= lb;
     }
@@ -89,8 +92,11 @@
 
   // ── Switching ───────────────────────────────────────────────────────────────
 
+  // Last resort, reloads the page. Only in text mode, where the text is in the URL too; in the
+  // image, document and website modes a reload would lose what the user loaded.
   function switchByUrl(code) {
     const url = new URL(location.href);
+    if ((url.searchParams.get('op') ?? 'translate') !== 'translate') return;
     if (url.searchParams.get('tl') === code) return;
     url.searchParams.set('tl', code);
     log('switching target via URL to', code);
@@ -116,7 +122,7 @@
   // ── Main loop ───────────────────────────────────────────────────────────────
 
   function evaluate() {
-    if (!settings.enabled) return;
+    if (!settings?.enabled) return;
     const bar = findBar();
     if (!bar) return;
     const { source, target } = readState(bar);
@@ -127,11 +133,13 @@
       } else if (Date.now() < pending.until) {
         return; // our click is still being applied
       } else {
-        // The click did not take (or the page changed under us): fall back to the URL once.
-        const { code, viaUrl } = pending;
+        // The click did not take: fall back to the URL once, unless the target changed to
+        // something else in the meantime (the user picked one) or the source moved on.
+        const { code, from, viaUrl } = pending;
         pending = null;
-        if (!viaUrl && source && settings.pair.includes(source)) {
-          pending = { code, until: Date.now() + 3000, viaUrl: true };
+        const want = core.decide({ pair: settings.pair, source, target, last: null }).switchTo;
+        if (!viaUrl && target === from && want === code) {
+          pending = { code, from, until: Date.now() + 3000, viaUrl: true };
           switchByUrl(code);
         }
         return;
@@ -142,7 +150,7 @@
     last = result.last;
     if (!result.switchTo) return;
     log(`source ${source}, target ${target} → ${result.switchTo}`);
-    pending = { code: result.switchTo, until: Date.now() + 1500, viaUrl: false };
+    pending = { code: result.switchTo, from: target, until: Date.now() + 3000, viaUrl: false };
     if (!switchTarget(bar, result.switchTo)) {
       pending.viaUrl = true;
       switchByUrl(result.switchTo);

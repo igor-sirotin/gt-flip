@@ -24,12 +24,15 @@ function summary() {
 
 async function save() {
   const pair = [$('lang-a').value, $('lang-b').value];
+  const enabled = $('enabled').checked;
   if (!core.validPair(pair, CODES)) {
+    // Keep the on/off choice even while the pair is incomplete.
+    await ext.storage.sync.set({ enabled });
     $('summary').textContent = 'Pick two different languages.';
     return;
   }
   summary();
-  await ext.storage.sync.set({ pair, enabled: $('enabled').checked });
+  await ext.storage.sync.set({ pair, enabled });
   status('Saved');
 }
 

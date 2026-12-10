@@ -74,6 +74,12 @@ test('scriptHint: longer text is left to Google Translate', () => {
   assert.strictEqual(core.scriptHint('Доброе утро, друзья', PAIR), null);
 });
 
+test('scriptHint: less common alphabets are not taken for Latin', () => {
+  assert.strictEqual(core.scriptHint('ok', ['ru', 'dv']), null);
+  assert.strictEqual(core.scriptHint('ok', ['en', 'dv']), 'en');
+  assert.strictEqual(core.scriptHint('ଧନ୍ୟବାଦ', ['en', 'or']), 'or');
+});
+
 test('scriptHint: no hint when both languages share an alphabet', () => {
   assert.strictEqual(core.scriptHint('hallo', ['en', 'de']), null);
   assert.strictEqual(core.scriptHint('привіт', ['ru', 'uk']), null);
@@ -88,6 +94,8 @@ test('toGtCode and defaultPair follow the browser language', () => {
   assert.strictEqual(core.toGtCode('zh_CN', CODES), 'zh-CN');
   assert.strictEqual(core.toGtCode('he', CODES), 'iw');
   assert.strictEqual(core.toGtCode('nb', CODES), 'no');
+  assert.strictEqual(core.toGtCode('zh', CODES), 'zh-CN');
+  assert.strictEqual(core.toGtCode('zh-HK', CODES), 'zh-TW');
   assert.strictEqual(core.toGtCode('xx', CODES), null);
   assert.deepStrictEqual(core.defaultPair('de-DE', CODES), ['en', 'de']);
   assert.deepStrictEqual(core.defaultPair('en-GB', CODES), ['en', 'ru']);
