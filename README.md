@@ -4,8 +4,8 @@ A Chrome extension for [Google Translate](https://translate.google.com) if you t
 forth between the same two languages. Type in one of them and the target switches to the other:
 with English and Russian, typing English translates to Russian, and typing Russian translates to English.
 
-- Uses Google Translate's own language detection; for a word or two in languages with different
-  alphabets it also looks at the alphabet, because Google guesses short input poorly ("да" comes back as Macedonian).
+- Uses Google Translate's own language detection; for a word or two in a non-Latin alphabet (Cyrillic,
+  Greek, Japanese, ...) it also looks at the alphabet, because Google guesses short input poorly ("да" comes back as Macedonian).
 - Picks the target from the recent-language tabs, or from the full language list when it is not there.
 - Works with *Detect language* or with either of your languages picked as the source.
 - A target you pick by hand stays until you type in the other language.
@@ -38,6 +38,7 @@ The decision logic is in `src/core.js`, without DOM access, and unit-tested.
 npm install           # Playwright, for e2e, screenshots and store images
 npm test              # unit tests (src/core.js)
 npm run e2e           # loads the extension in Chromium against test/fixtures/translate.html (no network)
+npm run live          # the same kind of scenarios on the real translate.google.com (needs network)
 npm run package       # dist/gt-flip-<version>.zip, checks manifest/package.json versions agree
 npm run capture       # docs/translate.png from the real translate.google.com (needs network; run on a desktop)
 npm run shots -- <dir>      # options popup screenshots, light and dark
@@ -46,7 +47,8 @@ npm run store:assets  # icons from store/icon.svg, promo tile and 1280x800 store
 ```
 
 The fixture copies the structure of translate.google.com as of December 2026. If Google changes the
-page and the extension stops working, update the fixture to the new structure first, then the content script.
+page and the extension stops working, `npm run live` shows which scenario broke; update the fixture to
+the new structure first, then the content script.
 
 The options popup follows the Igor Sirotin Design System (Claude Design): `src/tokens.css` is copied
 verbatim from it, `src/options.css` adapts its base styles and form components, and the fonts in

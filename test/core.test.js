@@ -28,11 +28,14 @@ test('decide: always fixes a target equal to the source', () => {
   assert.deepStrictEqual(core.decide({ pair: PAIR, source: 'ru', target: 'ru', last: 'ru' }), { switchTo: 'en', last: 'ru' });
 });
 
-test('decide: ignores languages outside the pair and empty input, and resets', () => {
+test('decide: ignores languages outside the pair and empty input', () => {
   assert.deepStrictEqual(core.decide({ pair: PAIR, source: 'de', target: 'ru', last: 'en' }), { switchTo: null, last: 'de' });
-  assert.deepStrictEqual(core.decide({ pair: PAIR, source: null, target: 'ru', last: 'en' }), { switchTo: null, last: null });
-  // After clearing the input, typing the same language again applies the pair again.
+  // Clearing the input keeps a hand-picked target for the same language...
+  assert.deepStrictEqual(core.decide({ pair: PAIR, source: null, target: 'de', last: 'ru' }), { switchTo: null, last: 'ru' });
+  assert.deepStrictEqual(core.decide({ pair: PAIR, source: 'ru', target: 'de', last: 'ru' }), { switchTo: null, last: 'ru' });
+  // ...and on first use, or after a third language, the pair applies.
   assert.deepStrictEqual(core.decide({ pair: PAIR, source: 'ru', target: 'de', last: null }), { switchTo: 'en', last: 'ru' });
+  assert.deepStrictEqual(core.decide({ pair: PAIR, source: 'ru', target: 'de', last: 'de' }), { switchTo: 'en', last: 'ru' });
 });
 
 test('decide: never loops once the target is set', () => {
@@ -61,7 +64,8 @@ test('matchLanguage: the longest name wins', () => {
 
 test('scriptHint: the alphabet decides between languages that write differently', () => {
   assert.strictEqual(core.scriptHint('да', PAIR), 'ru');
-  assert.strictEqual(core.scriptHint('ok', PAIR), 'en');
+  assert.strictEqual(core.scriptHint('ok', PAIR), null); // Latin: could be any of dozens of languages
+  assert.strictEqual(core.scriptHint('Guten Morgen', PAIR), null);
   assert.strictEqual(core.scriptHint('привет, hi', PAIR), null);
   assert.strictEqual(core.scriptHint('123 !?', PAIR), null);
   assert.strictEqual(core.scriptHint('ありがとう', ['en', 'ja']), 'ja');
@@ -76,7 +80,7 @@ test('scriptHint: longer text is left to Google Translate', () => {
 
 test('scriptHint: less common alphabets are not taken for Latin', () => {
   assert.strictEqual(core.scriptHint('ok', ['ru', 'dv']), null);
-  assert.strictEqual(core.scriptHint('ok', ['en', 'dv']), 'en');
+  assert.strictEqual(core.scriptHint('ދިވެހި', ['en', 'dv']), 'dv');
   assert.strictEqual(core.scriptHint('ଧନ୍ୟବାଦ', ['en', 'or']), 'or');
 });
 

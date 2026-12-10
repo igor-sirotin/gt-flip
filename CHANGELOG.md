@@ -24,8 +24,8 @@ Rewrite; first Chrome Web Store release.
 
 - Options popup (toolbar icon): any two Google Translate languages, swap, on/off. Saved in
   `storage.sync`. Designed with the Igor Sirotin Design System, light and dark.
-- A target picked by hand stays until the source language changes.
-- Unit tests, an e2e check against a fixture of the page, CI, packaging, a release workflow to the
+- A target picked by hand stays until the source language changes, also when the input is cleared.
+- Unit tests, an e2e check against a fixture of the page, `npm run live` against the real site, CI, packaging, a release workflow to the
   Chrome Web Store, store listing and images.
 
 ### Removed

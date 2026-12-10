@@ -90,8 +90,8 @@
   const scriptRe = (s) => SCRIPT_RE[s] ?? new RegExp(`\\p{Script=${s}}`, 'u');
 
   // Google Translate guesses short input poorly ("да" comes back as Macedonian). For a word or two,
-  // when its guess is not one of the pair and the two languages use different alphabets, the
-  // alphabet of the text settles which one it is. Longer text is left to Google Translate, so a
+  // when its guess is not one of the pair and the two languages use different alphabets, a
+  // non-Latin alphabet settles which one it is. Longer text is left to Google Translate, so a
   // sentence in a third language is not taken for one of the pair. The trade-off: a short word in a
   // third language with the same alphabet (Ukrainian "привіт" with en/ru) counts as that pair language;
   // Google can't tell those apart reliably at that length either.
@@ -104,22 +104,26 @@
     if (!letters.length || letters.length > HINT_MAX_LETTERS) return null;
     const share = (s) => letters.filter((ch) => scriptRe(s).test(ch)).length / letters.length;
     const [sa, sb] = [share(a), share(b)];
-    if (sa >= 0.6 && sb <= 0.2) return pair[0];
-    if (sb >= 0.6 && sa <= 0.2) return pair[1];
+    // Only a non-Latin alphabet is a useful hint: dozens of languages write in Latin, so a short
+    // Latin word may well be a third language ("Guten Morgen" with en/ru), and Google detects short
+    // English reliably anyway.
+    if (sa >= 0.6 && sb <= 0.2 && a !== 'Latin') return pair[0];
+    if (sb >= 0.6 && sa <= 0.2 && b !== 'Latin') return pair[1];
     return null;
   }
 
   // Decides whether to switch the target language.
   //   pair:   the two languages, e.g. ['en', 'ru']
   //   source: the source language Google Translate is using (the detected one with "Detect language"),
-  //           or null when nothing is detected yet (empty input)
+  //           or null when nothing is detected (empty input); that changes nothing
   //   target: the selected target language
   //   last:   the source this decision was last made for
   // Returns { switchTo: code | null, last }. The target switches when the source changes to one
   // of the pair, or when source and target are the same. A target the user picked by hand stays
   // until the source language changes.
   function decide({ pair, source, target, last }) {
-    if (!source || !pair.includes(source)) return { switchTo: null, last: source || null };
+    if (!source) return { switchTo: null, last }; // empty input: a hand-picked target survives clearing
+    if (!pair.includes(source)) return { switchTo: null, last: source };
     const want = pair[0] === source ? pair[1] : pair[0];
     if (target === want) return { switchTo: null, last: source };
     if (source !== last || target === source) return { switchTo: want, last: source };
