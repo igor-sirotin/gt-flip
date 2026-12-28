@@ -4,6 +4,8 @@ A Chrome extension for [Google Translate](https://translate.google.com) if you t
 forth between the same two languages. Type in one of them and the target switches to the other:
 with English and Russian, typing English translates to Russian, and typing Russian translates to English.
 
+![Google Translate with English detected and Russian picked as the target](docs/translate.png)
+
 - Uses Google Translate's own language detection; for a word or two in a non-Latin alphabet (Cyrillic,
   Greek, Japanese, ...) it also looks at the alphabet, because Google guesses short input poorly ("да" comes back as Macedonian).
 - Picks the target from the recent-language tabs, or from the full language list when it is not there.
@@ -68,4 +70,4 @@ policy is at [igorsirotin.dev/projects/gt-flip/privacy](https://igorsirotin.dev/
 
 ## License
 
-MIT
+[MIT](LICENSE). The fonts are under the SIL Open Font License 1.1.
