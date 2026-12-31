@@ -70,4 +70,6 @@ policy is at [igorsirotin.dev/projects/gt-flip/privacy](https://igorsirotin.dev/
 
 ## License
 
-[MIT](LICENSE). The fonts are under the SIL Open Font License 1.1.
+[MIT](LICENSE). The fonts are under the SIL Open Font License 1.1, see [`src/fonts`](src/fonts).
+
+Not affiliated with, endorsed by or connected to Google. Google Translate is a trademark of Google LLC.

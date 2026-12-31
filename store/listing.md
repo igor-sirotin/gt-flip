@@ -29,6 +29,8 @@ Pick your two languages once. Type in one of them and the target switches to the
 • Turn it off from the toolbar icon at any time
 • No analytics, no tracking, no network requests of its own; the only thing it stores is your two languages
 
+An independent project, not affiliated with or endorsed by Google.
+
 Open source: https://github.com/igor-sirotin/gt-flip
 ```
 
